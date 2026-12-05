@@ -33,11 +33,7 @@
     "docs/assets/screenshots/main-dark.png",
     "docs/assets/screenshots/main-light.png",
     "README.zh.md",
-    "src",
-    "lib",
-    "scripts",
-    "tsconfig.json",
-    "tsconfig.tools.json"
+    "lib"
   ],
   "engines": {
     "dsh": ">=0.2.2-rc.5"
