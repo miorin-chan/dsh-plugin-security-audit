@@ -37,7 +37,7 @@ type Lookup = { targets: UpdateTarget[]; failed?: boolean }
 
 async function readTargets(remote: ClientRemote['pluginManager'], name: string, version: string,
   canReadVersions: boolean, signal: AbortSignal): Promise<Lookup> {
-  const result = await remote.listBundles()
+  const result = await remote.listBundles({})
   if (!result.ok || signal.aborted) return { targets: [], failed: !result.ok }
   const bundle = result.value.find((entry: BundleInfo) => entry.name === name && entry.version === version)
   if (bundle === undefined) return { targets: [] }

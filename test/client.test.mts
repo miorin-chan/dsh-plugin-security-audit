@@ -22,6 +22,7 @@ test('opens an unsent audit draft for the compatible stable update and cleans up
   let hookIndex = 0
   let runEffect
   let refuseVersions = false
+  let failBundles = false
   let requestSignal
   let listCalls = 0
   const effects = []
@@ -58,7 +59,15 @@ test('opens an unsent audit draft for the compatible stable update and cleans up
       },
     },
     remote: { $on: () => () => {}, pluginManager: {
-      async listBundles() { listCalls += 1; return { ok: true, value: [bundle] } },
+      async listBundles(...args) {
+        if (args.length !== 1) {
+          throw new Error(`client api: pluginManager/listBundles expected 1 argument(s), got ${args.length}`)
+        }
+        assert.deepEqual(args[0], {})
+        listCalls += 1
+        if (failBundles) throw new Error('inventory unavailable')
+        return { ok: true, value: [bundle] }
+      },
       async listVersions(name, options, signal) {
         assert.equal(name, bundle.name)
         assert.deepEqual(options, {})
@@ -73,6 +82,15 @@ test('opens an unsent audit draft for the compatible stable update and cleans up
   assert.equal(htmlHead.size, 1)
   const props = { subject: { kind: 'bundle', pkg: bundle }, t: key => registered.labels.zh[key], useRemoteAccess: key => access.has(key) }
   const render = (input = props) => { hookIndex = 0; return action(input) }
+  failBundles = true
+  assert.equal(render(), null)
+  const cancelFail = runEffect()
+  await new Promise(resolve => setImmediate(resolve))
+  const [bundleRetry] = render()
+  assert.equal(bundleRetry.props.children, '重试查找审计版本')
+  bundleRetry.props.onClick()
+  cancelFail()
+  failBundles = false
   refuseVersions = true
   assert.equal(render(), null)
   const cancelFirst = runEffect()
@@ -102,7 +120,7 @@ test('opens an unsent audit draft for the compatible stable update and cleans up
   access.clear()
   assert.equal(render(), null)
   runEffect()
-  assert.equal(listCalls, 2)
+  assert.equal(listCalls, 3)
   effects.reverse().forEach(dispose => dispose())
   assert.equal(action, undefined)
   assert.equal(registered, undefined)
