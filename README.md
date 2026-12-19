@@ -17,9 +17,13 @@ The plugin is included in [Plugin Modular Improvement Plan](../dsh-atlas-plugin/
 The real **Audit update** control opened an unsent draft for a demo package.
 No audit was run. The screenshots show the Chinese UI.
 
-![Unsent draft opened by the Audit update control for a demo package](docs/assets/screenshots/main-light.png)
+<picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/main-dark.png">
+<img width="646" alt="Unsent draft opened by the Audit update control for a demo package"
+src="docs/assets/screenshots/main-light.png"> </picture>
 
-[Main view in dark mode](docs/assets/screenshots/main-dark.png) · Audit update control
-([light](docs/assets/screenshots/entry-light.png) / [dark](docs/assets/screenshots/entry-dark.png))
+**Audit update control**
+
+<picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/entry-dark.png"> <img width="94"
+alt="Audit update control on the plugin detail page" src="docs/assets/screenshots/entry-light.png"> </picture>
 
 [Project documentation](docs/README.md)
