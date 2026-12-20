@@ -18,12 +18,12 @@ The real **Audit update** control opened an unsent draft for a demo package.
 No audit was run. The screenshots show the Chinese UI.
 
 <picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/main-dark.png">
-<img width="697" alt="Unsent draft opened by the Audit update control for a demo package"
+<img width="646" alt="Unsent draft opened by the Audit update control for a demo package"
 src="docs/assets/screenshots/main-light.png"> </picture>
 
 **Audit update control**
 
-<picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/entry-dark.png"> <img width="145"
+<picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/entry-dark.png"> <img width="94"
 alt="Audit update control on the plugin detail page" src="docs/assets/screenshots/entry-light.png"> </picture>
 
 [Project documentation](docs/README.md)

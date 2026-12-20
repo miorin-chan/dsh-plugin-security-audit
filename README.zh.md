@@ -15,11 +15,11 @@ DSH 会打开新对话，在输入框预填当前版本和目标版本的代码�
 没有执行审计。
 
 <picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/main-dark.png"> <img
-width="697" alt="真实的审计更新按钮为演示插件包打开的未发送草稿" src="docs/assets/screenshots/main-light.png"> </picture>
+width="646" alt="真实的审计更新按钮为演示插件包打开的未发送草稿" src="docs/assets/screenshots/main-light.png"> </picture>
 
 **「审计更新」按钮**
 
 <picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/entry-dark.png">
-<img width="145" alt="插件详情页的「审计更新」按钮" src="docs/assets/screenshots/entry-light.png"> </picture>
+<img width="94" alt="插件详情页的「审计更新」按钮" src="docs/assets/screenshots/entry-light.png"> </picture>
 
 [项目文档](docs/README.md)
