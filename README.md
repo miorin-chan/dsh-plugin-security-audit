@@ -9,8 +9,8 @@ Review the draft and send it when ready.
 DSH may reuse an empty conversation and append the prompt to its existing draft.
 
 Supports registry updates and updates from the official catalog.
-Requires DeepSeek Harness 0.2.2-rc.5 or later with the Web client.
-The plugin is included in [Plugin Modular Improvement Plan](../dsh-atlas-plugin/README.md).
+Requires DeepSeek Harness 0.2.2-rc.5 or later with the Web client. Install on its own
+or manage alongside other plugins with [Atlas Modular Improvement Plan](../dsh-atlas-atlas/README.md).
 
 ## Screenshots
 
