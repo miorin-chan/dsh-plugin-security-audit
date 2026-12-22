@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "插件安全审计",
-    "description": "在更新插件前预填代码安全审计草稿。",
+    "description": "更新插件前，为你备好一份代码安全审计草稿，由你决定是否发送给智能体。",
     "detail": "docs/DETAIL.zh.md"
   }
 }

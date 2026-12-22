@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Plugin security audit",
-    "description": "Drafts a code security review before a plugin update.",
+    "description": "Before you update a plugin, prepares a draft asking the agent to review the new code for security issues. You decide whether to send it.",
     "detail": "docs/DETAIL.md"
   }
 }

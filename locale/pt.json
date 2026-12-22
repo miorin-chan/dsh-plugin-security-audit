@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Auditoria de segurança de plugins",
-    "description": "Prepara um rascunho para revisar a segurança do código antes de atualizar um plugin."
+    "title": "Auditoria de segurança de plug-ins",
+    "description": "Antes de atualizar um plug-in, prepara um rascunho pedindo ao agente que revise a segurança do código novo. Você decide se quer enviá-lo."
   }
 }

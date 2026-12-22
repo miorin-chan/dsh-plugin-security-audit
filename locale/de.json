@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Sicherheitsprüfung für Plugins",
-    "description": "Erstellt vor einem Plugin-Update einen Entwurf für die Sicherheitsprüfung des Codes."
+    "description": "Bereitet vor einem Plugin-Update einen Entwurf vor, der den Agenten um eine Sicherheitsprüfung des neuen Codes bittet. Ob er gesendet wird, entscheiden Sie."
   }
 }

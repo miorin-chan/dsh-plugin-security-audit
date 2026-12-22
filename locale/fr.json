@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Audit de sécurité des extensions",
-    "description": "Prépare un brouillon pour auditer la sécurité du code avant la mise à jour d’une extension."
+    "title": "Audit de sécurité des plugins",
+    "description": "Avant la mise à jour d’un plugin, prépare un brouillon demandant à l’agent d’examiner la sécurité du nouveau code. Vous décidez de l’envoyer ou non."
   }
 }

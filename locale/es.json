@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Auditoría de seguridad de plugins",
-    "description": "Prepara un borrador para auditar la seguridad del código antes de actualizar un plugin."
+    "title": "Auditoría de seguridad de complementos",
+    "description": "Antes de actualizar un complemento, prepara un borrador que pide al agente revisar la seguridad del código nuevo. Usted decide si lo envía."
   }
 }

@@ -9,10 +9,10 @@
       "title": {
         "de": "Sicherheitsprüfung für Plugins",
         "en": "Plugin security audit",
-        "es": "Auditoría de seguridad de plugins",
-        "fr": "Audit de sécurité des extensions",
+        "es": "Auditoría de seguridad de complementos",
+        "fr": "Audit de sécurité des plugins",
         "ja": "プラグインのセキュリティ監査",
-        "pt": "Auditoria de segurança de plugins",
+        "pt": "Auditoria de segurança de plug-ins",
         "ru": "Аудит безопасности плагинов",
         "zh": "插件安全审计"
       },
