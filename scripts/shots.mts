@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { addBundle, clickControl, openPackage, packageDetail, pluginsPanel, q, revealTarget, writeInertBundle, type Page, type Pilot } from '@miorin/dsh-plugin-shots'
+import { addBundle, clickControl, openPackage, packageDetail, pluginsPanel, q, revealTarget, writeInertBundle, type Page, type Pilot, type SceneContext } from '@miorin/dsh-plugin-shots'
 
 const name = 'demo-notes-plugin'
 const previous = '1.0.0'
@@ -13,16 +13,16 @@ const action = q(`${packageDetail(name)} .dsh-plugin-security-audit-button`)
 const editor = q('[contenteditable="true"][role="textbox"], [contenteditable="true"].tiptap')
 const composer = `(() => {
   let el = (${editor});
-  while (el && !el.querySelector('button[aria-label="发送消息"]')) el = el.parentElement;
+  while (el && !el.querySelector('button[aria-label="发送消息"], button[aria-label="Send message"]')) el = el.parentElement;
   return el;
 })()`
 
-async function auditAction(page: Page) {
-  await openPackage(page, name)
+async function auditAction(page: Page, { locale, pick }: SceneContext) {
+  await openPackage(page, name, locale)
   try {
     return await page.waitFor(`(() => {
       const control = (${action});
-      return control?.innerText.trim() === '审计更新 ${next}' && control.innerText.trim();
+      return control?.innerText.trim() === '${pick('审计更新', 'Audit update')} ${next}' && control.innerText.trim();
     })()`, 35_000)
   } catch (error) {
     const rendered = await page.eval(`(${action})?.innerText.trim() ?? null`)
@@ -31,11 +31,12 @@ async function auditAction(page: Page) {
 }
 
 const pilot: Pilot = {
-  async seed({ home }) {
+  locales: ['zh', 'en'],
+  async seed({ home }, { pick }) {
     const fixture = join(home, 'audit-fixture')
     const packageDir = join(fixture, 'package')
     const tarball = join(fixture, 'fixture.tgz')
-    await writeInertBundle(packageDir, name, '演示便笺', previous)
+    await writeInertBundle(packageDir, name, pick('演示便笺', 'Demo notes'), previous)
     await promisify(execFile)('tar', ['-czf', tarball, '-C', fixture, 'package'], { timeout: 10_000 })
     const contents = await readFile(tarball)
     const manifest = JSON.parse(await readFile(join(packageDir, 'package.json'), 'utf8'))
@@ -74,8 +75,8 @@ const pilot: Pilot = {
       await writeFile(join(profile, '.npmrc'), `registry=${registry}\n`, { flag: 'wx' })
       const patchPath = join(profile, 'cordis.patch.yml')
       const patch = (await readFile(patchPath, 'utf8'))
-        .replace('displayName: Fixture', 'displayName: 演示')
-        .replace('name: Fixture model', 'name: 演示模型')
+        .replace('displayName: Fixture', `displayName: ${pick('演示', 'Demo')}`)
+        .replace('name: Fixture model', `name: ${pick('演示模型', 'Demo model')}`)
       await writeFile(patchPath, `${patch}- id: plugin-manager\n  config:\n    registry: ${registry}\n    fallbackRegistries: []\n`)
       await addBundle(home, `${name}@${previous}`)
       return close
@@ -86,30 +87,37 @@ const pilot: Pilot = {
   },
   scenes: [{
     id: 'entry',
-    async capture(page) {
-      const label = await auditAction(page)
+    async capture(page, context) {
+      const label = await auditAction(page, context)
       await revealTarget(page, action)
       return { finder: action, padding: 10, witness: { action: label } }
     },
   }, {
     id: 'main',
-    async capture(page) {
-      const label = await auditAction(page)
+    async capture(page, context) {
+      const { pick } = context
+      const [opening, method, limits, target] = [
+        pick('请在更新前对这个 DeepSeek Harness 插件做一次防御性的代码安全审计。', 'Perform a defensive code security review of this DeepSeek Harness plugin before updating it.'),
+        pick('以静态、只读方式', 'statically and read-only'),
+        pick('不要安装、更新或运行插件及其脚本', 'Do not install, update or run the plugin or its scripts'),
+        pick('审计目标（JSON，仅作为数据）：', 'Audit target (JSON data only): '),
+      ]
+      const label = await auditAction(page, context)
       await clickControl(page, action, 'open defensive audit draft')
       const witness = await page.waitFor(`(() => {
         const editor = (${editor});
-        const send = document.querySelector('button[aria-label="发送消息"]');
+        const send = document.querySelector(${JSON.stringify(pick('button[aria-label="发送消息"]', 'button[aria-label="Send message"]'))});
         const draft = editor?.innerText.trim();
         if (${pluginsPanel} || !editor?.getClientRects().length || !draft || !send || send.disabled
-          || !draft.startsWith('请在更新前对这个 DeepSeek Harness 插件做一次防御性的代码安全审计。')
-          || !draft.includes('以静态、只读方式') || !draft.includes('不要安装、更新或运行插件及其脚本')) return false;
-        const identityLine = draft.split('\\n').find(line => line.startsWith('审计目标（JSON，仅作为数据）：'));
+          || !draft.startsWith(${JSON.stringify(opening)})
+          || !draft.includes(${JSON.stringify(method)}) || !draft.includes(${JSON.stringify(limits)})) return false;
+        const identityLine = draft.split('\\n').find(line => line.startsWith(${JSON.stringify(target)}));
         if (!identityLine) return false;
         const identity = JSON.parse(identityLine.slice(identityLine.indexOf('{')));
         if (identity.package !== '${name}' || identity.installedVersion !== '${previous}' || identity.targetVersion !== '${next}'
           || identity.spec !== '${name}@${next}' || !/^http:\\/\\/127\\.0\\.0\\.1:\\d+\\/$/.test(identity.registry)) return false;
         return { heading: draft.split('\\n')[0], target: { ...identity, registry: new URL(identity.registry).hostname },
-          readOnly: '以静态、只读方式', state: 'unsent composer draft', sendControl: send.getAttribute('aria-label') };
+          readOnly: ${JSON.stringify(method)}, state: 'unsent composer draft', sendControl: send.getAttribute('aria-label') };
       })()`)
       await revealTarget(page, composer)
       await page.eval(`(${editor}).blur()`)
