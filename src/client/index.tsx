@@ -28,7 +28,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
   }
 }
 
-export const inject = ['locale', 'slots', 'uiWorkspace', 'remote', 'remote.pluginManager']
+export const inject = ['locale', 'slots', 'uiWorkspace', 'remote', 'remote:pluginManager']
 
 type DetailActionProps = PluginDetailProps & PropsLocale<typeof namespace>
   & Pick<PropsRuntime<'plugins.detail.actions'>, 'useRemoteAccess'>
