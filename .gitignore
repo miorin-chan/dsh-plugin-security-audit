@@ -7,3 +7,7 @@
 # Compiled tooling
 /scripts/build.mjs
 /scripts/sync-types.mjs
+
+# Uncommitted local instruction overrides
+/AGENTS.local.md
+/CLAUDE.local.md

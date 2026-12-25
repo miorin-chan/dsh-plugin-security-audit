@@ -20,4 +20,4 @@
 修改源码后，先运行 `npm run build` 更新产物，再运行检查。
 行为测试覆盖候选选择、按钮点击只初始化草稿、访问限制和停用清理。
 
-开发约定见 [AGENTS.md](../AGENTS.md) 与 [AGENTS.local.md](../AGENTS.local.md)。
+开发约定见 [AGENTS.md](../AGENTS.md)。
