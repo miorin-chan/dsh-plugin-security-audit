@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
-import { createRequire } from 'node:module'
 import { test } from 'node:test'
-
-let registration
-globalThis.window = { __ModuleLoader__: { load(entry) { registration = entry } } }
-await import('../client.js')
-assert.equal(registration.id, '@miorin/dsh-plugin-security-audit')
-const require = createRequire(import.meta.url)
+import {
+  assertEightLocaleParity,
+  createTestContext,
+  installDomEnvironment,
+  loadClientBundle,
+} from '@miorin/dsh-plugin-test-kit'
 
 const bundle = { name: '@fixture/plugin', installed: true, availability: 'profile', version: '1.0.0', update: 'registry' }
 const versions = { status: 'listed', installed: bundle.version, registry: 'https://registry.example/', versions: [
@@ -16,113 +15,119 @@ const versions = { status: 'listed', installed: bundle.version, registry: 'https
 ] }
 
 test('opens an unsent audit draft for the compatible stable update and cleans up on disable', async () => {
-  let action
-  let registered
-  const states = []
-  let hookIndex = 0
-  let runEffect
+  const dom = installDomEnvironment({ fromUrl: import.meta.url })
+  const loaded = loadClientBundle(new URL('../client.js', import.meta.url), {
+    expectedId: '@miorin/dsh-plugin-security-audit',
+  })
+  const roots = loaded.createRootManager()
   let refuseVersions = false
   let failBundles = false
-  let requestSignal
+  let requestSignal: AbortSignal | undefined
   let listCalls = 0
-  const effects = []
-  const requests = []
+  const remoteListeners = new Set<() => void>()
+  const requests: unknown[][] = []
   const access = new Set(['pluginManager/listBundles', 'pluginManager/listVersions'])
-  const htmlHead = new Set()
-  globalThis.document = {
-    head: { append: style => htmlHead.add(style) },
-    createElement: () => ({ remove() { htmlHead.delete(this) } }),
-  }
-  const plugin = registration.factory(id => id === 'react' ? {
-    useEffect: effect => { runEffect = effect },
-    useState: initial => {
-      const index = hookIndex++
-      if (!(index in states)) states[index] = initial
-      return [states[index], next => { states[index] = typeof next === 'function' ? next(states[index]) : next }]
+  const ctx = createTestContext({
+    activeLocale: 'zh',
+    services: {
+      remote: {
+        $on(_event: string, listener: () => void) {
+          remoteListeners.add(listener)
+          return () => { remoteListeners.delete(listener) }
+        },
+        pluginManager: {
+          async listBundles(...args: unknown[]) {
+            if (args.length !== 1) {
+              throw new Error(`client api: pluginManager/listBundles expected 1 argument(s), got ${args.length}`)
+            }
+            assert.deepEqual(args[0], {})
+            listCalls += 1
+            if (failBundles) throw new Error('inventory unavailable')
+            return { ok: true, value: [bundle] }
+          },
+          async listVersions(name: string, options: unknown, signal: AbortSignal) {
+            assert.equal(name, bundle.name)
+            assert.deepEqual(options, {})
+            requestSignal = signal
+            return { ok: true, value: refuseVersions ? { status: 'refused' } : versions }
+          },
+        },
+      },
+      uiWorkspace: { startSession(...args: unknown[]) { requests.push(args) } },
     },
-  } : require(id))
-  plugin.apply({
-    effect(install) { effects.push(install()) },
-    locale: {
-      register(ns, labels) { registered = { ns, labels }; return () => { registered = undefined } },
-      getLocale: () => ({ active: 'zh' }),
-    },
-    slots: {
-      inject(name, register) {
-        assert.equal(name, 'plugins.detail.actions')
-        effects.push(register())
-      },
-      register(options, render) {
-        assert.equal(options.id, 'dsh-plugin-security-audit')
-        action = render
-        return () => { action = undefined }
-      },
-    },
-    remote: { $on: () => () => {}, pluginManager: {
-      async listBundles(...args) {
-        if (args.length !== 1) {
-          throw new Error(`client api: pluginManager/listBundles expected 1 argument(s), got ${args.length}`)
-        }
-        assert.deepEqual(args[0], {})
-        listCalls += 1
-        if (failBundles) throw new Error('inventory unavailable')
-        return { ok: true, value: [bundle] }
-      },
-      async listVersions(name, options, signal) {
-        assert.equal(name, bundle.name)
-        assert.deepEqual(options, {})
-        requestSignal = signal
-        return { ok: true, value: refuseVersions ? { status: 'refused' } : versions }
-      },
-    } },
-    uiWorkspace: { startSession(...args) { requests.push(args) } },
   })
-  assert.equal(registered.ns, 'dsh-plugin-security-audit')
-  assert.equal(Object.keys(registered.labels).length, 8)
-  assert.equal(htmlHead.size, 1)
-  const props = { subject: { kind: 'bundle', pkg: bundle }, t: key => registered.labels.zh[key], useRemoteAccess: key => access.has(key) }
-  const render = (input = props) => { hookIndex = 0; return action(input) }
-  failBundles = true
-  assert.equal(render(), null)
-  const cancelFail = runEffect()
-  await new Promise(resolve => setImmediate(resolve))
-  const [bundleRetry] = render()
-  assert.equal(bundleRetry.props.children, '重试查找审计版本')
-  bundleRetry.props.onClick()
-  cancelFail()
-  failBundles = false
-  refuseVersions = true
-  assert.equal(render(), null)
-  const cancelFirst = runEffect()
-  await new Promise(resolve => setImmediate(resolve))
-  const [retry] = render()
-  assert.equal(retry.props.children, '重试查找审计版本')
-  retry.props.onClick()
-  cancelFirst()
-  refuseVersions = false
-  assert.equal(render(), null)
-  const cancel = runEffect()
-  await new Promise(resolve => setImmediate(resolve))
-  const [button] = render()
-  assert.equal(button.type, 'button')
-  assert.equal(button.props.type, 'button')
-  assert.equal(button.props.children.join(''), '审计更新 2.0.0')
-  assert.deepEqual(requests, [])
-  button.props.onClick()
-  assert.equal(requests.length, 1)
-  assert.equal(requests[0][0], undefined)
-  assert.equal(requests[0][1].whenDraftExists, 'append')
-  assert.match(requests[0][1].prompt, /"installedVersion":"1.0.0","targetVersion":"2.0.0"/)
-  assert.equal(render({ ...props, subject: { kind: 'bundle', pkg: { ...bundle, name: 'another' } } }), null)
-  cancel()
-  assert.equal(requestSignal.aborted, true)
+  const flush = () => roots.act(async () => {
+    await new Promise(resolve => setImmediate(resolve))
+  })
+  try {
+    loaded.plugin.apply(ctx)
+    assertEightLocaleParity(ctx.locale.getNamespace('dsh-plugin-security-audit'))
+    assert.equal(document.head.querySelectorAll('style').length, 1)
+    const entry = ctx.slots.require('plugins.detail.actions')
+    assert.equal(entry.options.id, 'dsh-plugin-security-audit')
+    const ownerProps = { subject: { kind: 'bundle', pkg: bundle }, useRemoteAccess: (key: string) => access.has(key) }
 
-  access.clear()
-  assert.equal(render(), null)
-  runEffect()
-  assert.equal(listCalls, 3)
-  effects.reverse().forEach(dispose => dispose())
-  assert.equal(action, undefined)
-  assert.equal(registered, undefined)
-  assert.equal(htmlHead.size, 0)
+    failBundles = true
+    const mounted = roots.mountSlot(entry, { locale: ctx.locale, ownerProps })
+    assert.ok(!mounted.container.querySelector('button'))
+    await flush()
+    const bundleRetry = mounted.container.querySelector('button')
+    assert.ok(bundleRetry)
+    assert.equal(bundleRetry.textContent, '重试查找审计版本')
+
+    failBundles = false
+    refuseVersions = true
+    roots.act(() => { bundleRetry.click() })
+    assert.ok(!mounted.container.querySelector('button'))
+    await flush()
+    const refusedSignal = requestSignal
+    assert.ok(refusedSignal)
+    const retry = mounted.container.querySelector('button')
+    assert.ok(retry)
+    assert.equal(retry.textContent, '重试查找审计版本')
+
+    refuseVersions = false
+    roots.act(() => { retry.click() })
+    assert.equal(refusedSignal.aborted, true)
+    assert.ok(!mounted.container.querySelector('button'))
+    await flush()
+    assert.equal(listCalls, 3)
+    const button = mounted.container.querySelector('button')
+    assert.ok(button)
+    assert.equal(button.type, 'button')
+    assert.equal(button.textContent, '审计更新 2.0.0')
+    assert.deepEqual(requests, [])
+    roots.act(() => { button.click() })
+    assert.equal(requests.length, 1)
+    assert.equal(requests[0][0], undefined)
+    const draft = requests[0][1] as { whenDraftExists: string; prompt: string }
+    assert.equal(draft.whenDraftExists, 'append')
+    assert.match(draft.prompt, /"installedVersion":"1.0.0","targetVersion":"2.0.0"/)
+
+    const activeSignal = requestSignal
+    assert.ok(activeSignal)
+    mounted.rerender(loaded.createSlotElement(entry, {
+      locale: ctx.locale,
+      ownerProps: { ...ownerProps, subject: { kind: 'bundle', pkg: { ...bundle, name: 'another' } } },
+    }))
+    assert.ok(!mounted.container.querySelector('button'))
+    assert.equal(activeSignal.aborted, true)
+    await flush()
+    assert.ok(!mounted.container.querySelector('button'))
+
+    const callsBeforeRevoke = listCalls
+    access.clear()
+    mounted.rerender(loaded.createSlotElement(entry, { locale: ctx.locale, ownerProps }))
+    assert.ok(!mounted.container.querySelector('button'))
+    await flush()
+    assert.equal(listCalls, callsBeforeRevoke)
+
+    roots.unmountAll()
+    ctx.disposeSync()
+    ctx.assertClean([{ listenerCount: remoteListeners.size }])
+    assert.equal(document.head.querySelectorAll('style').length, 0)
+  } finally {
+    roots.unmountAll()
+    dom.restore()
+  }
 })
