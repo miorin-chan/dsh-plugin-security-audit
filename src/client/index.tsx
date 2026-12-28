@@ -8,6 +8,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { PluginDetailProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-plugin-manager/remote'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import { mountPluginStyle } from '@miorin/dsh-client-micro-ui/style'
 import { auditPrompt, catalogTarget, registryTarget, type UpdateTarget } from '../lib/update.js'
 
 const namespace = 'dsh-plugin-security-audit'
@@ -94,9 +95,7 @@ export function apply(ctx: Context): void {
     return buttons
   }
 
-  ctx.effect(() => {
-    const style = document.createElement('style')
-    style.textContent = `
+  ctx.effect(() => mountPluginStyle(namespace, `
       .${namespace}-button {
         min-height: 28px; padding: 3px 9px; border-radius: 8px; cursor: pointer;
         font: inherit; font-size: 12px; white-space: nowrap;
@@ -107,10 +106,7 @@ export function apply(ctx: Context): void {
         .${namespace}-button:hover { background: var(--dsw-alias-interactive-bg-hover); }
       }
       .${namespace}-button:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
-    `
-    document.head.append(style)
-    return () => style.remove()
-  }, `${namespace}: styles`)
+    `), `${namespace}: styles`)
 
   ctx.slots.inject('plugins.detail.actions', () => ctx.slots.register({
     name: 'plugins.detail.actions', id: namespace, locale: namespace,
