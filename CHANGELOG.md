@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 — 2026-12-29
+
+- Mount styles via shared mountPluginStyle with data-plugin attribution.
+
 ## 0.1.7 — 2026-12-28
 
 - Minify the client bundle to reduce the amount of code each page parses and generate a source map for debugging.

@@ -45,8 +45,8 @@ importers:
         specifier: 0.4.0-rc.1
         version: 0.4.0-rc.1(2bf3902dd46597a5ff4c052b61bc3e74)
       '@miorin/dsh-client-micro-ui':
-        specifier: link:../../packages/dsh-client-micro-ui
-        version: link:../../packages/dsh-client-micro-ui
+        specifier: 0.1.2
+        version: 0.1.2(react@19.3.1)
       '@miorin/dsh-plugin-test-kit':
         specifier: 0.1.1
         version: 0.1.1(jsdom@26.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -579,6 +579,15 @@ packages:
   '@eslint-community/regexpp@4.12.3':
     resolution: {integrity: sha512-R76UKbvsqI68DJJVTVyqFKqU98CN4+B+acxNfEA2IFarSzP0SjtKf/3+fFiXzTyv5Fj3PxLkGHe2wnVWWMxobQ==}
     engines: {node: ^12.0.0 || ^14.0.0 || >=16.0.0}
+
+  '@miorin/dsh-client-micro-ui@0.1.2':
+    resolution: {integrity: sha512-y2R2fa/HA51eoxfhWe0wISaIn7ns4dpfvMXDZlONDe6+gkDKTAolVWcgZJcHztxHSjY7eKhcPPn6+ANtfrxm+Q==}
+    engines: {node: ^22.18.0 || >=24.11.0}
+    peerDependencies:
+      react: ^18.3.0 || ^19.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@miorin/dsh-plugin-test-kit@0.1.1':
     resolution: {integrity: sha512-Z8hPOPGpqEduHSn3h7n851kIoI0dJ/kKlLwrVip0tXayaO5edR/rmcKE1qwt48yhg9zJpQcrj6oYFEgCHxn2JQ==}
@@ -1400,6 +1409,10 @@ snapshots:
     optional: true
 
   '@eslint-community/regexpp@4.12.3': {}
+
+  '@miorin/dsh-client-micro-ui@0.1.2(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
 
   '@miorin/dsh-plugin-test-kit@0.1.1(jsdom@26.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
