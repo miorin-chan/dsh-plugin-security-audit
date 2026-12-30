@@ -29,7 +29,9 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
   }
 }
 
-export const inject = ['locale', 'slots', 'uiWorkspace', 'remote', 'remote:pluginManager']
+export const inject = ['locale', 'slots', 'uiWorkspace', 'remote', 'remote:pluginManager'] satisfies
+  (keyof Context | 'remote:pluginManager')[]
+type PluginContext = Pick<Context, Extract<(typeof inject)[number], keyof Context> | 'effect'>
 
 type DetailActionProps = PluginDetailProps & PropsLocale<typeof namespace>
   & Pick<PropsRuntime<'plugins.detail.actions'>, 'useRemoteAccess'>
@@ -52,7 +54,7 @@ async function readTargets(remote: ClientRemote['pluginManager'], name: string, 
   return { targets }
 }
 
-export function apply(ctx: Context): void {
+export function apply(ctx: PluginContext): void {
   ctx.effect(() => ctx.locale.register(namespace, labels), `${namespace}: dictionaries`)
 
   function AuditAction({ subject, t, useRemoteAccess }: DetailActionProps) {
