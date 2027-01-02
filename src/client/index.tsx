@@ -8,7 +8,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { PluginDetailProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-plugin-manager/remote'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import { mountPluginStyle } from '@miorin/dsh-client-micro-ui/style'
+import { mountPluginStyle } from '@miorin/workbench-ui/style'
 import { auditPrompt, catalogTarget, registryTarget, type UpdateTarget } from '../lib/update.js'
 
 const namespace = 'dsh-plugin-security-audit'
